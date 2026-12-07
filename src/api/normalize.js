@@ -218,3 +218,153 @@ export function normalizePokemon(data) {
     },
   }
 }
+
+function extractResourceId(url) {
+  if (typeof url !== 'string') return null
+  const match = url.match(/\/(\d+)\/?$/)
+  return match ? Number(match[1]) : null
+}
+
+/**
+ * Traduz o primeiro `evolution_details` de um nó da cadeia para o texto curto
+ * exibido no painel de evoluções. Mantém o mesmo vocabulário da referência.
+ */
+export function describeEvolution(details) {
+  if (!details) return ''
+
+  const parts = []
+
+  if (details.item) parts.push(`Use ${details.item.name.replace(/-/g, ' ')}`)
+  if (details.min_happiness && details.min_happiness >= 220) parts.push('High Friendship')
+  if (details.time_of_day) parts.push(`${capitalize(details.time_of_day)} time`)
+  if (details.known_move_type) {
+    parts.push(`After ${details.known_move_type.name}-type move`)
+  }
+  if (details.location) {
+    parts.push(`Level up near ${details.location.name.replace(/-/g, ' ')}`)
+  }
+  if (details.trigger?.name === 'level-up' && parts.length === 0) parts.push('Level up')
+  if (details.min_beauty) parts.push('High Beauty')
+  if (details.gender) parts.push(details.gender === 1 ? 'Female only' : 'Male only')
+  if (details.held_item) parts.push(`Holding ${details.held_item.name.replace(/-/g, ' ')}`)
+  if (details.trade_species) parts.push(`Trade for ${details.trade_species.name}`)
+  if (details.min_affection && details.min_affection >= 2) parts.push('High Affection')
+
+  return parts.join(', ')
+}
+
+/** Cadeia de evolução achatada no mesmo formato do painel retrô. */
+export function normalizeEvolutionChain(chainData) {
+  const baseNode = chainData?.chain
+  const baseId = extractResourceId(baseNode?.species?.url)
+  const baseName = baseNode?.species?.name ?? ''
+  const evolutions = []
+
+  const walk = (node) => {
+    if (!Array.isArray(node?.evolves_to)) return
+
+    node.evolves_to.forEach((evolution) => {
+      const id = extractResourceId(evolution?.species?.url)
+      if (!id) return
+
+      evolutions.push({
+        id,
+        name: evolution.species.name,
+        condition: describeEvolution(evolution.evolution_details?.[0]),
+      })
+
+      walk(evolution)
+    })
+  }
+
+  walk(baseNode)
+
+  return { baseId, baseName, evolutions }
+}
+
+/** Dados de espécie usados nas abas Informações e Habitat. */
+export function normalizeSpecies(data) {
+  const genera = Array.isArray(data?.genera) ? data.genera : []
+  const genus =
+    genera.find((entry) => entry.language?.name === 'pt') ??
+    genera.find((entry) => entry.language?.name === 'en')
+
+  const flavorEntries = Array.isArray(data?.flavor_text_entries)
+    ? data.flavor_text_entries
+    : []
+  const flavor =
+    flavorEntries.find((entry) => entry.language?.name === 'pt') ??
+    flavorEntries.find((entry) => entry.language?.name === 'en')
+
+  const generationName = data?.generation?.name ?? ''
+  const habitatName = data?.habitat?.name ?? ''
+  const captureRate = Number(data?.capture_rate)
+
+  return {
+    genus: genus?.genus ?? '—',
+    flavorText: flavor?.flavor_text
+      ? flavor.flavor_text.replace(/[\n\f\r]/g, ' ')
+      : 'Descrição não disponível.',
+    generation: generationName.split('-')[1] ?? '',
+    generationLabel: generationName ? capitalize(generationName.replace('-', ' ')) : '—',
+    habitat: habitatName ? capitalize(habitatName.replace(/-/g, ' ')) : 'Desconhecido',
+    captureRate: Number.isFinite(captureRate) ? `${captureRate} / 255` : '—',
+  }
+}
+
+/** Habilidade com o efeito curto em inglês, como na referência. */
+export function normalizeAbilityDetail(ability, detail) {
+  const effectEntry = detail?.effect_entries?.find(
+    (entry) => entry.language?.name === 'en',
+  )
+
+  return {
+    name: ability.name.replace(/-/g, ' '),
+    isHidden: ability.isHidden === true,
+    effect: effectEntry?.short_effect ?? 'Descrição não disponível.',
+  }
+}
+
+/** União de fraquezas/resistências dos tipos do Pokémon. */
+export function normalizeTypeRelations(typeDataList) {
+  const weak = new Set()
+  const resist = new Set()
+
+  typeDataList.forEach((data) => {
+    data?.damage_relations?.double_damage_from?.forEach((type) => weak.add(type.name))
+    data?.damage_relations?.half_damage_from?.forEach((type) => resist.add(type.name))
+  })
+
+  resist.forEach((type) => weak.delete(type))
+
+  return { weak: [...weak], resist: [...resist] }
+}
+
+function classifyVariation(name) {
+  if (name.includes('mega')) return 'Mega Evolução'
+  if (name.includes('gigantamax') || name.includes('g-max')) return 'Gigantamax'
+  if (name.includes('alolan')) return 'Forma Alola'
+  if (name.includes('galarian')) return 'Forma Galar'
+  if (name.includes('hisuian')) return 'Forma Hisui'
+  if (name.includes('paldean')) return 'Forma Paldea'
+  return 'Forma Alternativa'
+}
+
+/** Forma alternativa pronta para o card do painel de variações. */
+export function normalizeVariation(data) {
+  const id = Number(data?.id)
+  if (!Number.isInteger(id) || id <= 0) return null
+
+  const artwork = data?.sprites?.other?.['official-artwork']?.front_default
+  const name = typeof data?.name === 'string' ? data.name : ''
+
+  return {
+    id,
+    name: name.replace(/-/g, ' '),
+    sprite: firstString(artwork, data?.sprites?.front_default),
+    types: Array.isArray(data?.types)
+      ? data.types.map((entry) => entry?.type?.name).filter(Boolean)
+      : [],
+    variationType: classifyVariation(name),
+  }
+}

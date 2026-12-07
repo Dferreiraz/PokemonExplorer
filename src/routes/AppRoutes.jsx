@@ -3,6 +3,7 @@ import { RouteErrorBoundary } from '../components/common/RouteErrorBoundary'
 import { AppLayout } from '../layouts/AppLayout'
 import { HomePage } from '../pages/Home/HomePage'
 import { ExplorerPage } from '../pages/Explorer/ExplorerPage'
+import { PokedexPage } from '../pages/Pokedex/PokedexPage'
 import { AboutPage } from '../pages/About/AboutPage'
 import { NotFoundPage } from '../pages/NotFound/NotFoundPage'
 
@@ -23,6 +24,14 @@ export function AppRoutes() {
           element={
             <RouteErrorBoundary>
               <ExplorerPage />
+            </RouteErrorBoundary>
+          }
+        />
+        <Route
+          path="pokedex/:id"
+          element={
+            <RouteErrorBoundary>
+              <PokedexPage />
             </RouteErrorBoundary>
           }
         />

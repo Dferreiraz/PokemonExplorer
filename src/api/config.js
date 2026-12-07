@@ -13,6 +13,9 @@ export const REQUEST_TIMEOUT_MS = 12000
  */
 export const MAX_SPECIES_ID = 10000
 
+/** Última espécie navegável no modo Pokédex retrô. */
+export const MAX_POKEDEX_ID = 1025
+
 /** Quantidade de cards carregados por vez na grade. */
 export const PAGE_SIZE = 24
 

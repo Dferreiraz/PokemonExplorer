@@ -1,6 +1,7 @@
 export {
   API_BASE_URL,
   DETAIL_CONCURRENCY,
+  MAX_POKEDEX_ID,
   MAX_SPECIES_ID,
   PAGE_SIZE,
   SEARCH_DEBOUNCE_MS,
@@ -16,6 +17,7 @@ export {
   invalidatePokemonIndex,
   invalidateTypes,
 } from './pokeapi'
+export { fetchPokedexEntry, invalidatePokedexEntry } from './pokedex'
 export {
   CANONICAL_TYPES,
   TYPE_LABELS_PT,
