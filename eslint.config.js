@@ -23,5 +23,11 @@ export default defineConfig([
         sourceType: 'module',
       },
     },
+    rules: {
+      // O ESLint 9 não marca como usados os componentes referenciados apenas
+      // em JSX (o ESLint 10 passou a fazer isso). Ignorar nomes iniciados por
+      // maiúscula mantém a regra ativa para o restante do código.
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+    },
   },
 ])
