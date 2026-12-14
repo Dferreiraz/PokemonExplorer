@@ -102,10 +102,16 @@ export function fetchPokemonByType(typeName) {
   })
 }
 
-/** Detalhe normalizado de um Pokémon. */
-export function fetchPokemonDetail(id) {
+/**
+ * Detalhe normalizado de um Pokémon.
+ *
+ * O `signal` só controla a requisição iniciada por esta chamada: se já houver
+ * um carregamento em voo (prefetch ou outra tela), a Promise compartilhada é
+ * reaproveitada em vez de ser abortada no meio para todo mundo.
+ */
+export function fetchPokemonDetail(id, { signal } = {}) {
   return apiCache.remember(KEYS.detail(id), async () => {
-    const data = await fetchJson(`/pokemon/${id}`)
+    const data = await fetchJson(`/pokemon/${id}`, { signal })
     const normalized = normalizePokemon(data)
 
     if (!normalized) {

@@ -17,7 +17,7 @@ export {
   invalidatePokemonIndex,
   invalidateTypes,
 } from './pokeapi'
-export { fetchPokedexEntry, invalidatePokedexEntry } from './pokedex'
+export { fetchPokedexEntry, invalidatePokedexEntry, peekPokedexEntry } from './pokedex'
 export {
   CANONICAL_TYPES,
   TYPE_LABELS_PT,

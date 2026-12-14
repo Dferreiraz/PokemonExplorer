@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn'
 import { pokedexTypeClass } from '../../lib/pokedexStyles'
 import { PokedexTabContent } from './PokedexTabContent'
@@ -11,6 +11,47 @@ const TABS = [
   { id: 'abilities', label: 'Habilidades', icon: '💪' },
   { id: 'habitat', label: 'Habitat', icon: '🌎' },
 ]
+
+/**
+ * Mantém a arte anterior visível enquanto a nova é baixada em memória.
+ * Só troca o `src` exibido quando o navegador já decodificou a imagem,
+ * evitando o "pisca" de espaço vazio sem remontar o `<img>`.
+ */
+function usePreloadedImage(src) {
+  const [displayed, setDisplayed] = useState(src)
+  // Derivado: enquanto o `src` novo não terminou de baixar, mostramos o antigo.
+  const isLoading = Boolean(src) && src !== displayed
+  const image = src ? displayed : null
+
+  useEffect(() => {
+    if (!src || src === displayed) return undefined
+
+    let cancelled = false
+    const preload = new Image()
+    preload.src = src
+
+    const finish = () => {
+      if (cancelled) return
+      setDisplayed(src)
+    }
+
+    if (preload.complete) {
+      // Fora do corpo síncrono do efeito, evitando renders em cascata.
+      queueMicrotask(finish)
+    } else {
+      preload.onload = finish
+      preload.onerror = finish
+    }
+
+    return () => {
+      cancelled = true
+      preload.onload = null
+      preload.onerror = null
+    }
+  }, [src, displayed])
+
+  return { image, isLoading }
+}
 
 function DeviceHinge() {
   const screw =
@@ -27,19 +68,29 @@ function DeviceHinge() {
   )
 }
 
-function DeviceLights() {
+function DeviceLights({ isBusy = false }) {
   return (
     <div className="mb-[14px] flex items-center gap-[10px] pl-1">
       <div
         aria-hidden="true"
-        className="relative h-[52px] w-[52px] flex-none animate-pokedex-lens rounded-full border-4 border-cream bg-[radial-gradient(circle_at_32%_28%,#cdeeff_0%,#79B7EE_30%,#3E82C4_60%,#265D8F_100%)] motion-reduce:animate-none"
+        className={cn(
+          'relative h-[52px] w-[52px] flex-none rounded-full border-4 border-cream bg-[radial-gradient(circle_at_32%_28%,#cdeeff_0%,#79B7EE_30%,#3E82C4_60%,#265D8F_100%)]',
+          isBusy ? 'animate-pulse' : 'animate-pokedex-lens',
+          'motion-reduce:animate-none',
+        )}
       >
         <div className="absolute left-[20%] top-[15%] h-[22%] w-[30%] rounded-full bg-white/85 blur-[1px]" />
       </div>
 
       <div aria-hidden="true" className="ml-0.5 flex gap-2">
         <span className="h-[10px] w-[10px] rounded-full border-2 border-black/35 bg-[#FF6B4A] shadow-[0_0_6px_1px_#FF6B4A]" />
-        <span className="h-[10px] w-[10px] animate-blink rounded-full border-2 border-black/35 bg-[#FFD93D] shadow-[0_0_6px_1px_#FFD93D] motion-reduce:animate-none" />
+        <span
+          className={cn(
+            'h-[10px] w-[10px] rounded-full border-2 border-black/35 bg-[#FFD93D] shadow-[0_0_6px_1px_#FFD93D]',
+            isBusy ? 'animate-pulse' : 'animate-blink',
+            'motion-reduce:animate-none',
+          )}
+        />
         <span className="h-[10px] w-[10px] rounded-full border-2 border-black/35 bg-[#3FAE55] shadow-[0_0_6px_1px_#3FAE55]" />
       </div>
     </div>
@@ -57,18 +108,34 @@ function MetricCard({ label, value }) {
   )
 }
 
-function DeviceLeftPanel({ entry, onPrev, onNext }) {
+function ScreenScan({ className }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      <div
+        className={cn(
+          'absolute inset-x-0 top-0 h-1/3 animate-scan bg-gradient-to-b from-transparent to-transparent [animation-duration:2.4s] motion-reduce:animate-none',
+          className,
+        )}
+      />
+    </div>
+  )
+}
+
+function DeviceLeftPanel({ entry, onPrev, onNext, isBusy = false }) {
   const { pokemon, species } = entry
   const artwork = pokemon.sprites.artwork || pokemon.sprites.default
+  const { image, isLoading: isImageLoading } = usePreloadedImage(artwork)
+  const isUpdating = isBusy || isImageLoading
   const height = pokemon.heightMeters != null ? `${pokemon.heightMeters.toFixed(1)} m` : '—'
   const weight = pokemon.weightKg != null ? `${pokemon.weightKg.toFixed(1)} kg` : '—'
 
   return (
     <section
       aria-label={`Ficha de ${pokemon.displayName}`}
+      aria-busy={isUpdating}
       className="relative z-[2] min-w-0 flex-none rounded-t-[26px] rounded-b-[8px] bg-pokedex-shell p-[18px] lg:flex-[1.05] lg:rounded-l-[26px] lg:rounded-r-[8px]"
     >
-      <DeviceLights />
+      <DeviceLights isBusy={isUpdating} />
 
       <div className="relative rounded-[16px] border-[10px] border-black bg-screen bg-pokedex-screen p-[14px] shadow-[inset_0_0_0_3px_rgba(0,0,0,0.15),inset_0_0_30px_rgba(0,0,0,0.08)]">
         <div className="mb-[2px] flex items-baseline justify-between font-screen text-[22px] text-screen-ink">
@@ -81,16 +148,19 @@ function DeviceLeftPanel({ entry, onPrev, onNext }) {
         </h2>
 
         <div className="relative mb-[10px] flex h-[min(38vw,240px)] items-center justify-center overflow-hidden rounded-[8px] border-2 border-screen-line bg-[linear-gradient(180deg,#ffffff,#E9F1E6)]">
-          {artwork ? (
+          {image ? (
             <img
-              key={artwork}
-              src={artwork}
+              src={image}
               alt={`Arte oficial de ${pokemon.displayName}`}
-              className="max-h-[85%] max-w-[80%] animate-pokedex-fade-in object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.25)] motion-reduce:animate-none"
+              className={cn(
+                'max-h-[85%] max-w-[80%] object-contain drop-shadow-[0_8px_8px_rgba(0,0,0,0.25)] transition-opacity duration-300 motion-reduce:transition-none',
+                isUpdating ? 'opacity-60' : 'opacity-100',
+              )}
             />
           ) : (
             <span className="font-screen text-lg text-screen-ink">Imagem indisponível</span>
           )}
+          {isUpdating ? <ScreenScan className="via-[#182B1C]/15" /> : null}
         </div>
 
         <div className="mb-[10px] flex flex-wrap gap-2">
@@ -148,7 +218,7 @@ function DeviceLeftPanel({ entry, onPrev, onNext }) {
   )
 }
 
-function DeviceRightPanel({ entry, activeTab, onTabChange }) {
+function DeviceRightPanel({ entry, activeTab, onTabChange, isBusy = false, notice = null }) {
   const tabRefs = useRef([])
 
   const handleTabKeyDown = (event) => {
@@ -172,13 +242,19 @@ function DeviceRightPanel({ entry, activeTab, onTabChange }) {
     tabRefs.current[nextIndex]?.focus()
   }
 
+  const statusText = isBusy ? 'sincronizando...' : notice ? 'atenção' : 'dados carregados'
+
   return (
     <section
       aria-label="Painel de dados da Pokédex"
+      aria-busy={isBusy}
       className="relative z-[1] min-w-0 flex-none rounded-b-[26px] rounded-t-[8px] border-t-2 border-black/25 bg-pokedex-shell p-[18px] lg:flex-1 lg:-translate-x-2 lg:rounded-l-[8px] lg:rounded-r-[26px] lg:border-l-2 lg:border-t-0"
     >
-      <div className="mb-[14px] flex min-h-[42px] items-center overflow-hidden whitespace-nowrap rounded-[10px] border-[6px] border-black bg-[#182b1c] px-3 py-2 font-screen text-[17px] tracking-[0.5px] text-[#8fdc9e]">
-        #{String(entry.pokemon.id).padStart(4, '0')} {entry.pokemon.displayName} — dados carregados
+      <div
+        aria-live="polite"
+        className="mb-[14px] flex min-h-[42px] items-center overflow-hidden whitespace-nowrap rounded-[10px] border-[6px] border-black bg-[#182b1c] px-3 py-2 font-screen text-[17px] tracking-[0.5px] text-[#8fdc9e]"
+      >
+        #{String(entry.pokemon.id).padStart(4, '0')} {entry.pokemon.displayName} — {statusText}
       </div>
 
       <div role="tablist" aria-label="Seções da Pokédex" className="mb-3 grid grid-cols-2 gap-2">
@@ -215,16 +291,28 @@ function DeviceRightPanel({ entry, activeTab, onTabChange }) {
         })}
       </div>
 
-      <div className="min-h-[300px] rounded-[16px] border-[10px] border-black bg-cream p-4 text-black shadow-[inset_0_0_0_3px_rgba(0,0,0,0.1)]">
+      <div className="relative min-h-[300px] overflow-hidden rounded-[16px] border-[10px] border-black bg-cream p-4 text-black shadow-[inset_0_0_0_3px_rgba(0,0,0,0.1)]">
+        {notice ? (
+          <div
+            role="alert"
+            className="relative z-20 mb-3 rounded-[8px] border-2 border-brand-red/50 bg-[#fff0ed] px-3 py-2 text-[12px] font-bold leading-snug text-brand-red-dark"
+          >
+            {notice}
+          </div>
+        ) : null}
+
         <div
           role="tabpanel"
           id={`pokedex-panel-${activeTab}`}
           aria-labelledby={`pokedex-tab-${activeTab}`}
+          aria-busy={isBusy}
           tabIndex={0}
           className="min-h-[220px] focus-visible:outline-none"
         >
           <PokedexTabContent tab={activeTab} entry={entry} />
         </div>
+
+        {isBusy ? <ScreenScan className="via-[#182B1C]/10" /> : null}
       </div>
 
       <div aria-hidden="true" className="mt-[14px] flex items-center gap-2">
@@ -238,13 +326,27 @@ function DeviceRightPanel({ entry, activeTab, onTabChange }) {
   )
 }
 
-export function PokedexDevice({ entry, onPrev, onNext, activeTab, onTabChange }) {
+export function PokedexDevice({
+  entry,
+  onPrev,
+  onNext,
+  activeTab,
+  onTabChange,
+  isBusy = false,
+  notice = null,
+}) {
   return (
     <div className="flex w-full justify-center px-4 pb-14 pt-6 md:px-6">
       <div className="flex w-full max-w-[980px] flex-col drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] lg:flex-row">
-        <DeviceLeftPanel entry={entry} onPrev={onPrev} onNext={onNext} />
+        <DeviceLeftPanel entry={entry} onPrev={onPrev} onNext={onNext} isBusy={isBusy} />
         <DeviceHinge />
-        <DeviceRightPanel entry={entry} activeTab={activeTab} onTabChange={onTabChange} />
+        <DeviceRightPanel
+          entry={entry}
+          activeTab={activeTab}
+          onTabChange={onTabChange}
+          isBusy={isBusy}
+          notice={notice}
+        />
       </div>
     </div>
   )
