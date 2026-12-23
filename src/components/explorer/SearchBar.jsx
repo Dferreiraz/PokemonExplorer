@@ -51,7 +51,9 @@ export function SearchBar({ value, onChange, onClear, isPending, inputRef }) {
       </div>
 
       <p id="explorer-search-hint" className="mt-2 pl-4 text-2xs text-muted">
-        {isPending ? 'Aplicando busca…' : 'A busca cobre todos os Pokémon da Pokédex, não apenas os já carregados.'}
+        {isPending
+          ? 'Aplicando busca…'
+          : 'A busca cobre todos os Pokémon da Pokédex, não apenas os já carregados.'}
       </p>
 
       {/* Anuncia só o debounce; o resultado é anunciado pela região de status

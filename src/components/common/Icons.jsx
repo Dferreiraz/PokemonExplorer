@@ -117,6 +117,35 @@ export function Star({ className, ...props }) {
   )
 }
 
+export function Download({ className, ...props }) {
+  return (
+    <Icon className={className} {...props}>
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M4 20h16" />
+    </Icon>
+  )
+}
+
+export function Upload({ className, ...props }) {
+  return (
+    <Icon className={className} {...props}>
+      <path d="M12 21V9" />
+      <path d="m7 14 5-5 5 5" />
+      <path d="M4 4h16" />
+    </Icon>
+  )
+}
+
+export function Link({ className, ...props }) {
+  return (
+    <Icon className={className} {...props}>
+      <path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1 1" />
+      <path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1-1" />
+    </Icon>
+  )
+}
+
 export function Users({ className, ...props }) {
   return (
     <Icon className={className} {...props}>

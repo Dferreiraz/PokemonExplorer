@@ -20,7 +20,10 @@ export function PokemonCardSkeleton() {
 
 export function PokemonGridSkeleton({ count = 8 }) {
   return (
-    <div aria-hidden="true" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+    <div
+      aria-hidden="true"
+      className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4"
+    >
       {Array.from({ length: count }, (_, index) => (
         <PokemonCardSkeleton key={index} />
       ))}

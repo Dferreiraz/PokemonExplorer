@@ -5,6 +5,8 @@ import { PokedexDevice } from '../../components/pokedex/PokedexDevice'
 import { PokedexSearchHeader } from '../../components/pokedex/PokedexSearchHeader'
 import { PokedexStatusScreen } from '../../components/pokedex/PokedexStatusScreen'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useCopyLink } from '../../hooks/useCopyLink'
+import { useFavorites } from '../../hooks/useFavorites'
 import { usePokedexEntry } from '../../hooks/usePokedexEntry'
 import { usePokedexPrefetch } from '../../hooks/usePokedexPrefetch'
 
@@ -19,6 +21,9 @@ export function PokedexPage() {
   const navigate = useNavigate()
   const { data, error, isInitialLoading, isTransitioning } = usePokedexEntry(id)
 
+  const { favorites, toggleFavorite } = useFavorites()
+  const { status: shareStatus, copy } = useCopyLink()
+  const [isShiny, setIsShiny] = useState(false)
   const [activeTab, setActiveTab] = useState('info')
   const [isSearching, setIsSearching] = useState(false)
   const [searchError, setSearchError] = useState(null)
@@ -81,6 +86,13 @@ export function PokedexPage() {
     [id, navigate],
   )
 
+  const handleShare = useCallback(() => {
+    const url = new URL(window.location.href)
+    url.search = ''
+    url.hash = ''
+    copy(url.toString())
+  }, [copy])
+
   const handlePrev = () => {
     if (!currentId) return
     goTo(currentId > 1 ? currentId - 1 : MAX_POKEDEX_ID)
@@ -95,8 +107,7 @@ export function PokedexPage() {
   const entryError = describeEntryError(error)
   const inlineError = activeSearchError ?? (hasEntry ? entryError : null)
   const hasCriticalError = !hasEntry && Boolean(entryError || activeSearchError)
-  const showLoadingScreen =
-    !hasEntry && !hasCriticalError && (isInitialLoading || isSearching)
+  const showLoadingScreen = !hasEntry && !hasCriticalError && (isInitialLoading || isSearching)
 
   return (
     <div className="relative min-h-[70vh] overflow-hidden bg-[radial-gradient(ellipse_at_top_left,#2a2a26_0%,#141412_55%,#0c0c0b_100%)]">
@@ -112,6 +123,12 @@ export function PokedexPage() {
           onTabChange={setActiveTab}
           isBusy={isTransitioning || isSearching}
           notice={inlineError}
+          isFavorite={favorites.has(data.pokemon.id)}
+          onToggleFavorite={toggleFavorite}
+          isShiny={isShiny}
+          onToggleShiny={() => setIsShiny((value) => !value)}
+          onShare={handleShare}
+          shareStatus={shareStatus}
         />
       ) : null}
 

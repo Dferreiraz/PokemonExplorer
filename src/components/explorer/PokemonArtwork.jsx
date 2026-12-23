@@ -25,14 +25,19 @@ export function PokemonArtwork({
     return (
       <div
         aria-hidden="true"
-        className={cn('animate-pulse rounded-full bg-ink-700/70 motion-reduce:animate-none', className)}
+        className={cn(
+          'animate-pulse rounded-full bg-ink-700/70 motion-reduce:animate-none',
+          className,
+        )}
       />
     )
   }
 
   if (!image || isBroken) {
     return (
-      <div className={cn('flex flex-col items-center justify-center gap-1.5 text-muted', className)}>
+      <div
+        className={cn('flex flex-col items-center justify-center gap-1.5 text-muted', className)}
+      >
         <ImageOff aria-hidden="true" className="h-7 w-7" />
         <span className={cn('text-2xs', fallbackClassName)}>
           {failed ? 'Falha ao carregar' : 'Imagem indisponível'}

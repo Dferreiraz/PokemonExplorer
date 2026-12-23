@@ -1,6 +1,22 @@
 import { Search } from '../common/Icons'
 
-function buildMessage({ query, typeLabel }) {
+function buildMessage({ query, typeLabel, favoritesOnly }) {
+  if (favoritesOnly) {
+    if (query || typeLabel) {
+      return {
+        title: 'Nenhum favorito combina com esses filtros',
+        description:
+          'Ajuste a busca ou o tipo, ou desative “Apenas favoritos” para ver a Pokédex completa.',
+      }
+    }
+
+    return {
+      title: 'Nenhum favorito ainda',
+      description:
+        'Toque na estrela de um card do Explorer ou da Pokédex para guardar seus Pokémon aqui. Os favoritos ficam salvos neste navegador.',
+    }
+  }
+
   if (query && typeLabel) {
     return {
       title: 'Nenhum Pokémon combina esses filtros',
@@ -28,8 +44,8 @@ function buildMessage({ query, typeLabel }) {
   }
 }
 
-export function EmptyState({ query, typeLabel, onClearFilters, onRetry }) {
-  const { title, description } = buildMessage({ query, typeLabel })
+export function EmptyState({ query, typeLabel, favoritesOnly = false, onClearFilters, onRetry }) {
+  const { title, description } = buildMessage({ query, typeLabel, favoritesOnly })
   const action = onClearFilters
     ? { onClick: onClearFilters, label: 'Limpar busca e filtros' }
     : onRetry

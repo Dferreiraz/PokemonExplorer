@@ -1,6 +1,23 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { SiteFooter } from '../components/layout/SiteFooter'
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-16 text-sm text-muted sm:px-6 lg:px-8"
+    >
+      <span
+        aria-hidden="true"
+        className="h-3 w-3 animate-pulse rounded-full bg-brand-yellow motion-reduce:animate-none"
+      />
+      Carregando página…
+    </div>
+  )
+}
 
 export function AppLayout() {
   return (
@@ -21,7 +38,9 @@ export function AppLayout() {
       <SiteHeader />
 
       <main id="conteudo" className="relative flex-1">
-        <Outlet />
+        <Suspense fallback={<RouteFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <SiteFooter />
