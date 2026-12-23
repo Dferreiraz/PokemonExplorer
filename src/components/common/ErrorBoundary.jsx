@@ -30,7 +30,9 @@ export class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      return <ErrorFallback scope={this.props.scope} level={this.props.level} onRetry={this.reset} />
+      return (
+        <ErrorFallback scope={this.props.scope} level={this.props.level} onRetry={this.reset} />
+      )
     }
 
     return this.props.children

@@ -46,9 +46,9 @@ function toSortedIndex(entries) {
  * O ID é extraído da URL, então a busca cobre a Pokédex inteira
  * sem baixar detalhes de cada entrada.
  */
-export function fetchPokemonIndex() {
+export function fetchPokemonIndex({ signal } = {}) {
   return apiCache.remember(KEYS.index, async () => {
-    const data = await fetchJson('/pokemon?limit=100000&offset=0')
+    const data = await fetchJson('/pokemon?limit=100000&offset=0', { signal })
 
     if (!Array.isArray(data?.results)) {
       throw new ApiError('A lista de Pokémon veio em um formato inesperado.')
@@ -69,9 +69,9 @@ export function fetchPokemonIndex() {
 }
 
 /** Lista de tipos disponíveis na API, restrita aos 18 elementais. */
-export function fetchTypes() {
+export function fetchTypes({ signal } = {}) {
   return apiCache.remember(KEYS.types, async () => {
-    const data = await fetchJson('/type')
+    const data = await fetchJson('/type', { signal })
 
     if (!Array.isArray(data?.results)) {
       throw new ApiError('A lista de tipos veio em um formato inesperado.')
@@ -88,16 +88,18 @@ export function fetchTypes() {
 }
 
 /** Membros de um tipo, já como entradas leves de índice. */
-export function fetchPokemonByType(typeName) {
+export function fetchPokemonByType(typeName, { signal } = {}) {
   return apiCache.remember(KEYS.type(typeName), async () => {
-    const data = await fetchJson(`/type/${typeName}`)
+    const data = await fetchJson(`/type/${typeName}`, { signal })
 
     if (!Array.isArray(data?.pokemon)) {
       throw new ApiError(`A lista do tipo ${typeName} veio em um formato inesperado.`)
     }
 
     return toSortedIndex(
-      data.pokemon.map((entry) => toIndexEntry(entry?.pokemon?.name, extractId(entry?.pokemon?.url))),
+      data.pokemon.map((entry) =>
+        toIndexEntry(entry?.pokemon?.name, extractId(entry?.pokemon?.url)),
+      ),
     )
   })
 }

@@ -9,9 +9,7 @@ export function PokedexStatusScreen({ tone = 'loading', children }) {
         role={isError ? 'alert' : 'status'}
         className={cn(
           'min-w-[300px] max-w-[560px] rounded-[16px] border-[10px] border-black bg-screen p-8 text-center font-screen text-2xl',
-          isError
-            ? 'text-brand-red'
-            : 'animate-pulse text-screen-ink motion-reduce:animate-none',
+          isError ? 'text-brand-red' : 'animate-pulse text-screen-ink motion-reduce:animate-none',
         )}
       >
         {children}

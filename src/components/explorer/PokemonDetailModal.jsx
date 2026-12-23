@@ -1,7 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle, ArrowLeft, ArrowRight, Refresh, Search } from '../common/Icons'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Link as LinkIcon,
+  Refresh,
+  Search,
+  Star,
+} from '../common/Icons'
+import { useCopyLink } from '../../hooks/useCopyLink'
 import { usePokemonDetail } from '../../hooks/usePokemonDetail'
+import { cn } from '../../lib/cn'
 import { ModalHeader } from './ModalHeader'
 import { PokemonAbilities } from './PokemonAbilities'
 import { PokemonArtwork } from './PokemonArtwork'
@@ -33,12 +43,15 @@ export function PokemonDetailModal({
   cachedDetail,
   prevEntry,
   nextEntry,
+  isFavorite = false,
+  onToggleFavorite,
   onClose,
   onPrev,
   onNext,
   onDetailLoaded,
 }) {
   const { data: detail, error, status, retry } = usePokemonDetail(pokemonId, cachedDetail)
+  const { status: shareStatus, copy } = useCopyLink()
 
   const panelRef = useRef(null)
   const closeButtonRef = useRef(null)
@@ -53,7 +66,11 @@ export function PokemonDetailModal({
   const title =
     detail?.displayName ??
     entry?.displayName ??
-    (isNotFound ? 'Pokémon não encontrado' : status === 'error' ? 'Detalhes indisponíveis' : 'Carregando Pokémon…')
+    (isNotFound
+      ? 'Pokémon não encontrado'
+      : status === 'error'
+        ? 'Detalhes indisponíveis'
+        : 'Carregando Pokémon…')
 
   // Bloqueia a rolagem do documento usando apenas utilitários Tailwind.
   useEffect(() => {
@@ -241,6 +258,8 @@ export function PokemonDetailModal({
     onNext()
   }
 
+  const handleShare = () => copy(window.location.href)
+
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-ink-950/80 backdrop-blur-sm sm:items-center sm:p-6"
@@ -264,6 +283,18 @@ export function PokemonDetailModal({
           onClose={onClose}
           closeButtonRef={closeButtonRef}
         />
+
+        {shareStatus !== 'idle' ? (
+          <div
+            role="status"
+            className={cn(
+              'pointer-events-none absolute left-1/2 top-20 z-30 -translate-x-1/2 rounded-full px-4 py-2 text-xs font-bold shadow-lg',
+              shareStatus === 'copied' ? 'bg-brand-yellow text-ink-950' : 'bg-brand-red text-white',
+            )}
+          >
+            {shareStatus === 'copied' ? 'Link copiado!' : 'Não foi possível copiar'}
+          </div>
+        ) : null}
 
         <div
           ref={scrollRef}
@@ -335,6 +366,35 @@ export function PokemonDetailModal({
             )
           ) : (
             <div className="flex flex-col gap-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onToggleFavorite?.(detail.id)}
+                  aria-pressed={isFavorite}
+                  className={cn(
+                    'inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 motion-reduce:transition-none',
+                    isFavorite
+                      ? 'border-brand-yellow/70 bg-brand-yellow/15 text-brand-yellow'
+                      : 'border-line bg-ink-900/70 text-muted hover:border-cream/25 hover:text-cream',
+                  )}
+                >
+                  <Star
+                    aria-hidden="true"
+                    className={cn('h-4 w-4', isFavorite && 'fill-current')}
+                  />
+                  {isFavorite ? 'Favoritado' : 'Favoritar'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-ink-900/70 px-3.5 py-2 text-xs font-semibold text-muted transition hover:border-cream/25 hover:text-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 motion-reduce:transition-none"
+                >
+                  <LinkIcon aria-hidden="true" className="h-4 w-4" />
+                  Copiar link
+                </button>
+              </div>
+
               <PokemonArtworkGallery
                 pokemonId={detail.id}
                 name={detail.displayName}

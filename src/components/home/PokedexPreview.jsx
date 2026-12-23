@@ -50,7 +50,10 @@ export function PokedexPreview() {
         </div>
 
         <div className="relative overflow-hidden rounded-xl border-4 border-black bg-screen p-3 shadow-inset-screen">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-pokedex-screen" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-pokedex-screen"
+          />
           <div className="relative font-screen text-screen-ink">
             <div className="flex items-center justify-between text-sm leading-none">
               <span className="tracking-widest">#0025</span>

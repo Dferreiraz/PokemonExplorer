@@ -56,8 +56,8 @@ export function SiteFooter() {
 
         <div className="mt-10 border-t border-white/5 pt-6">
           <p className="text-xs leading-relaxed text-muted">
-            © 2026 Pokémon Explorer · Projeto de estudo, sem vínculo com Nintendo, Creatures ou
-            Game Freak. Pokémon e nomes relacionados pertencem aos seus respectivos titulares.
+            © 2026 Pokémon Explorer · Projeto de estudo, sem vínculo com Nintendo, Creatures ou Game
+            Freak. Pokémon e nomes relacionados pertencem aos seus respectivos titulares.
           </p>
         </div>
       </div>

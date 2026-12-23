@@ -1,19 +1,22 @@
 import { memo } from 'react'
 import { cn } from '../../lib/cn'
 import { getTypeStyle } from '../../lib/typeStyles'
+import { Star } from '../common/Icons'
 import { PokemonArtwork } from './PokemonArtwork'
 import { TypeBadge } from './TypeBadge'
 
 /**
  * Memoizado porque a grade mantém os mesmos objetos `entry`/`detail` para os
- * cards inalterados. Um lote de detalhes ou uma tecla digitada atualiza apenas
- * os cards afetados, em vez dos 24/48 visíveis.
+ * cards inalterados. Um lote de detalhes, uma tecla digitada ou um favorito
+ * atualiza apenas os cards afetados, em vez dos 24/48 visíveis.
  */
 export const PokemonCard = memo(function PokemonCard({
   entry,
   detail,
   failed = false,
+  isFavorite = false,
   onSelect,
+  onToggleFavorite,
 }) {
   const types = detail?.types ?? []
   const primaryType = types[0] ?? 'normal'
@@ -45,6 +48,24 @@ export const PokemonCard = memo(function PokemonCard({
         <span className="absolute left-3 top-3 z-10 rounded-full border border-white/10 bg-ink-950/80 px-2 py-0.5 font-screen text-sm leading-none text-muted">
           #{entry.number}
         </span>
+
+        <button
+          type="button"
+          onClick={() => onToggleFavorite?.(entry.id)}
+          aria-pressed={isFavorite}
+          aria-label={
+            isFavorite
+              ? `Remover ${entry.displayName} dos favoritos`
+              : `Adicionar ${entry.displayName} aos favoritos`
+          }
+          title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+          className={cn(
+            'absolute right-2 top-2 z-30 flex h-11 w-11 items-center justify-center rounded-full border bg-ink-950/85 transition hover:border-brand-yellow/60 hover:text-brand-yellow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow motion-reduce:transition-none',
+            isFavorite ? 'border-brand-yellow/60 text-brand-yellow' : 'border-white/10 text-muted',
+          )}
+        >
+          <Star aria-hidden="true" className={cn('h-4 w-4', isFavorite && 'fill-current')} />
+        </button>
 
         <PokemonArtwork
           image={image}

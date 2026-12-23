@@ -51,8 +51,8 @@ export function ErrorFallback({ onRetry, scope = 'esta área', level = 1 }) {
         </Heading>
 
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-          Ocorreu um erro inesperado enquanto esta parte da aplicação era montada. Você pode
-          tentar novamente ou voltar ao início para continuar navegando.
+          Ocorreu um erro inesperado enquanto esta parte da aplicação era montada. Você pode tentar
+          novamente ou voltar ao início para continuar navegando.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">

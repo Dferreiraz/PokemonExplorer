@@ -51,9 +51,7 @@ export function SiteHeader() {
             <span className="font-display text-[9px] tracking-[0.28em] text-brand-yellow">
               POKÉMON
             </span>
-            <span className="mt-1 text-lg font-extrabold tracking-tight text-cream">
-              Explorer
-            </span>
+            <span className="mt-1 text-lg font-extrabold tracking-tight text-cream">Explorer</span>
           </span>
         </Link>
 

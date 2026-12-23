@@ -25,7 +25,6 @@ pnpm-debug.log*
 Thumbs.db
 
 # Documentação e relatórios locais
-/docs/
 RELATORIO-*.md
 
 # Projetos originais — manter fora do novo repositório

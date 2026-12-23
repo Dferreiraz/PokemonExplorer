@@ -143,9 +143,7 @@ function EvolutionTab({ evolution }) {
                   {formatPokemonName(evo.name)}
                 </p>
                 {evo.condition ? (
-                  <p className="m-0 truncate text-[10px] italic text-[#46453F]">
-                    {evo.condition}
-                  </p>
+                  <p className="m-0 truncate text-[10px] italic text-[#46453F]">{evo.condition}</p>
                 ) : null}
               </div>
             </div>
@@ -222,9 +220,7 @@ function AbilitiesTab({ abilities }) {
                   </span>
                 ) : null}
               </h4>
-              <p className="m-0 mt-1 text-[13px] leading-[1.5] text-[#46453F]">
-                {ability.effect}
-              </p>
+              <p className="m-0 mt-1 text-[13px] leading-[1.5] text-[#46453F]">{ability.effect}</p>
             </div>
           ))}
         </div>

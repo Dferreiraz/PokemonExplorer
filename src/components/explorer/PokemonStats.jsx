@@ -33,7 +33,10 @@ export function PokemonStats({ stats = [] }) {
             >
               <span className="truncate text-xs text-cream/80">{stat.label}</span>
 
-              <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-ink-700/70">
+              <span
+                aria-hidden="true"
+                className="block h-2 overflow-hidden rounded-full bg-ink-700/70"
+              >
                 <span
                   className={cn(
                     'block h-full rounded-full bg-gradient-to-r from-brand-yellow-deep to-brand-yellow',

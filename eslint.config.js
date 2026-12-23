@@ -30,4 +30,10 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    files: ['e2e/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
 ])

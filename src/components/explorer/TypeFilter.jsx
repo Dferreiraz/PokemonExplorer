@@ -38,7 +38,10 @@ function TypeFilterSkeleton() {
       {widths.map((width, index) => (
         <span
           key={`${width}-${index}`}
-          className={cn('h-8 shrink-0 animate-pulse rounded-full bg-ink-700/80 motion-reduce:animate-none', width)}
+          className={cn(
+            'h-8 shrink-0 animate-pulse rounded-full bg-ink-700/80 motion-reduce:animate-none',
+            width,
+          )}
         />
       ))}
     </div>

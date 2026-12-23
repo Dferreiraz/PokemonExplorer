@@ -71,12 +71,9 @@ export default {
           'radial-gradient(circle at top left, rgba(227,53,13,0.28), transparent 62%)',
         radar:
           'linear-gradient(to right, rgba(121,183,238,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(121,183,238,0.10) 1px, transparent 1px)',
-        'hero-halo':
-          'radial-gradient(ellipse at 50% 0%, rgba(227,53,13,0.22), transparent 62%)',
-        'dot-grid':
-          'radial-gradient(rgba(154,166,186,0.16) 1px, transparent 1px)',
-        'fade-line':
-          'linear-gradient(to right, transparent, rgba(154,166,186,0.35), transparent)',
+        'hero-halo': 'radial-gradient(ellipse at 50% 0%, rgba(227,53,13,0.22), transparent 62%)',
+        'dot-grid': 'radial-gradient(rgba(154,166,186,0.16) 1px, transparent 1px)',
+        'fade-line': 'linear-gradient(to right, transparent, rgba(154,166,186,0.35), transparent)',
       },
       backgroundSize: {
         grid: '44px 44px',

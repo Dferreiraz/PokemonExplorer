@@ -21,6 +21,36 @@ const EMPTY_TYPES = { data: null, error: null, attempt: 0 }
 const EMPTY_TYPE = { typeName: null, data: null, error: null }
 
 /**
+ * Executa um carregamento cancelável. Se a Promise compartilhada do cache foi
+ * abortada por um efeito anterior (StrictMode monta/desmonta/remonta), tenta
+ * uma vez de novo agora que o in-flight já foi limpo.
+ */
+function runAbortable(controller, loader, { onSuccess, onError }) {
+  let retried = false
+
+  const run = () => {
+    loader(controller.signal)
+      .then((value) => {
+        if (controller.signal.aborted) return
+        onSuccess(value)
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return
+        if (error?.name === 'AbortError') {
+          if (!retried) {
+            retried = true
+            run()
+          }
+          return
+        }
+        onError(error)
+      })
+  }
+
+  run()
+}
+
+/**
  * Estado do Explorer: índice completo, filtro por tipo, busca local,
  * paginação progressiva e detalhes carregados apenas para os cards visíveis.
  *
@@ -31,7 +61,7 @@ const EMPTY_TYPE = { typeName: null, data: null, error: null }
  * estiver aberto. O índice, os tipos e a paginação continuam funcionando; o
  * modal busca o próprio detalhe de forma independente.
  */
-export function usePokemonExplorer({ deferDetails = false } = {}) {
+export function usePokemonExplorer({ deferDetails = false, idFilter = null } = {}) {
   const [query, setQueryState] = useState('')
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS)
   const normalizedQuery = useMemo(() => normalizeSearchText(debouncedQuery), [debouncedQuery])
@@ -54,59 +84,38 @@ export function usePokemonExplorer({ deferDetails = false } = {}) {
   const loadMoreLock = useRef(false)
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
-    fetchPokemonIndex()
-      .then((data) => {
-        if (cancelled) return
-        setIndexState((previous) => ({ ...previous, data, error: null }))
-      })
-      .catch((error) => {
-        if (cancelled || error?.name === 'AbortError') return
-        setIndexState((previous) => ({ ...previous, error }))
-      })
+    runAbortable(controller, (signal) => fetchPokemonIndex({ signal }), {
+      onSuccess: (data) => setIndexState((previous) => ({ ...previous, data, error: null })),
+      onError: (error) => setIndexState((previous) => ({ ...previous, error })),
+    })
 
-    return () => {
-      cancelled = true
-    }
+    return () => controller.abort()
   }, [indexState.attempt])
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
 
-    fetchTypes()
-      .then((data) => {
-        if (cancelled) return
-        setTypesState((previous) => ({ ...previous, data, error: null }))
-      })
-      .catch((error) => {
-        if (cancelled || error?.name === 'AbortError') return
-        setTypesState((previous) => ({ ...previous, error }))
-      })
+    runAbortable(controller, (signal) => fetchTypes({ signal }), {
+      onSuccess: (data) => setTypesState((previous) => ({ ...previous, data, error: null })),
+      onError: (error) => setTypesState((previous) => ({ ...previous, error })),
+    })
 
-    return () => {
-      cancelled = true
-    }
+    return () => controller.abort()
   }, [typesState.attempt])
 
   useEffect(() => {
     if (!activeType) return undefined
 
-    let cancelled = false
+    const controller = new AbortController()
 
-    fetchPokemonByType(activeType)
-      .then((data) => {
-        if (cancelled) return
-        setTypeState({ typeName: activeType, data, error: null })
-      })
-      .catch((error) => {
-        if (cancelled || error?.name === 'AbortError') return
-        setTypeState({ typeName: activeType, data: null, error })
-      })
+    runAbortable(controller, (signal) => fetchPokemonByType(activeType, { signal }), {
+      onSuccess: (data) => setTypeState({ typeName: activeType, data, error: null }),
+      onError: (error) => setTypeState({ typeName: activeType, data: null, error }),
+    })
 
-    return () => {
-      cancelled = true
-    }
+    return () => controller.abort()
   }, [activeType, typeAttempt])
 
   const index = indexState.data
@@ -126,9 +135,10 @@ export function usePokemonExplorer({ deferDetails = false } = {}) {
     if (!index) return []
     const base = activeType ? typeMembers : index
     if (!base) return []
-    if (!normalizedQuery) return base
-    return base.filter((entry) => matchesQuery(entry, normalizedQuery))
-  }, [index, activeType, typeMembers, normalizedQuery])
+    const scoped = idFilter ? base.filter((entry) => idFilter.has(entry.id)) : base
+    if (!normalizedQuery) return scoped
+    return scoped.filter((entry) => matchesQuery(entry, normalizedQuery))
+  }, [index, activeType, typeMembers, normalizedQuery, idFilter])
 
   const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount])
 
@@ -152,7 +162,11 @@ export function usePokemonExplorer({ deferDetails = false } = {}) {
 
     pending.forEach((entry) => requested.add(entry.id))
 
-    let cancelled = false
+    // As requisições de detalhe compartilham o cache com o modal e os cards.
+    // Abortar a Promise compartilhada poderia rejeitá-la para outro consumidor,
+    // então o cancelamento aqui interrompe o loop, mas deixa o in-flight terminar
+    // e popular o cache.
+    const controller = new AbortController()
     const settledIds = new Set()
 
     const run = async () => {
@@ -160,7 +174,7 @@ export function usePokemonExplorer({ deferDetails = false } = {}) {
         const chunk = pending.slice(start, start + DETAIL_CONCURRENCY)
         const settled = await Promise.allSettled(chunk.map((entry) => fetchPokemonDetail(entry.id)))
 
-        if (cancelled) return
+        if (controller.signal.aborted) return
 
         const loaded = {}
         const failed = []
@@ -207,7 +221,7 @@ export function usePokemonExplorer({ deferDetails = false } = {}) {
     run()
 
     return () => {
-      cancelled = true
+      controller.abort()
       // IDs cujo carregamento foi interrompido voltam a ser elegíveis,
       // evitando cards presos no skeleton quando o filtro muda no meio.
       pending.forEach((entry) => {

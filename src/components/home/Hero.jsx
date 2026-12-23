@@ -25,8 +25,8 @@ export function Hero() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Um só dispositivo, duas lentes. Mergulhe no arquivo clássico da Pokédex ou saia em
-            campo com o Explorer moderno — a escolha é sua.
+            Um só dispositivo, duas lentes. Mergulhe no arquivo clássico da Pokédex ou saia em campo
+            com o Explorer moderno — a escolha é sua.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">

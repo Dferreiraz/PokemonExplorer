@@ -2,12 +2,33 @@
   "name": "pokemon-explorer",
   "private": true,
   "version": "0.1.0",
+  "description": "Pokédex retrô e Explorer moderno para navegar por todos os Pokémon da PokéAPI.",
+  "author": "Dferreiraz",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dferreiraz/PokemonExplorer.git"
+  },
+  "homepage": "https://github.com/Dferreiraz/PokemonExplorer#readme",
+  "keywords": [
+    "pokemon",
+    "pokedex",
+    "pokeapi",
+    "react",
+    "vite",
+    "tailwindcss"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"e2e/**/*.mjs\" \"*.{js,json}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"e2e/**/*.mjs\" \"*.{js,json}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "node e2e/smoke.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -23,8 +44,11 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.8",
     "globals": "17.14.0",
+    "playwright-core": "^1.66.1",
     "postcss": "8.5.34",
+    "prettier": "^3.4.2",
     "tailwindcss": "3.4.19",
-    "vite": "8.4.0"
+    "vite": "8.4.0",
+    "vitest": "^3.0.5"
   }
 }

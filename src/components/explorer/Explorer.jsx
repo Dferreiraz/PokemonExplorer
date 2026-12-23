@@ -1,4 +1,4 @@
-import explorerImage from '../../assets/explorer-art.svg'
+import explorerImage from '../../assets/explorer-art.webp'
 
 export function Explorer({ totalSpecies, totalTypes }) {
   return (
@@ -32,8 +32,8 @@ export function Explorer({ totalSpecies, totalTypes }) {
         </h1>
 
         <p className="mb-8 max-w-[520px] text-base leading-relaxed text-slate-400">
-          Pesquise por nome ou número, combine com os 18 tipos elementais e
-          carregue a Pokédex completa aos poucos. Os dados vêm ao vivo da PokéAPI.
+          Pesquise por nome ou número, combine com os 18 tipos elementais e carregue a Pokédex
+          completa aos poucos. Os dados vêm ao vivo da PokéAPI.
         </p>
 
         <div className="mb-12 flex flex-wrap justify-center gap-3 md:justify-start">
@@ -76,9 +76,7 @@ export function Explorer({ totalSpecies, totalTypes }) {
             <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
               Fonte
             </span>
-            <span className="text-xl font-extrabold text-[#60a5fa] md:text-2xl">
-              PokéAPI
-            </span>
+            <span className="text-xl font-extrabold text-[#60a5fa] md:text-2xl">PokéAPI</span>
           </div>
         </div>
       </div>

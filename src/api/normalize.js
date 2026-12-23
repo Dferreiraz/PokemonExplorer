@@ -72,7 +72,6 @@ const NAME_OVERRIDES = {
   'nidoran-m': 'Nidoran ♂',
 }
 
-
 /** `nidoran-f` → `Nidoran ♀`; `mr-mime` → `Mr. Mime`. */
 export function formatPokemonName(name) {
   const raw = typeof name === 'string' && name.trim() ? name.trim() : ''
@@ -175,7 +174,8 @@ export function normalizePokemon(data) {
   const id = Number(data?.id)
   if (!Number.isInteger(id) || id <= 0) return null
 
-  const name = typeof data?.name === 'string' && data.name.trim() ? data.name.trim() : `pokemon-${id}`
+  const name =
+    typeof data?.name === 'string' && data.name.trim() ? data.name.trim() : `pokemon-${id}`
   const sprites = data?.sprites ?? {}
   const artwork = sprites?.other?.['official-artwork'] ?? {}
 
@@ -213,6 +213,7 @@ export function normalizePokemon(data) {
     stats: normalizeStats(data?.stats),
     sprites: {
       artwork: firstString(artwork.front_default),
+      artworkShiny: firstString(artwork.front_shiny),
       default: firstString(sprites.front_default),
       shiny: firstString(sprites.front_shiny),
     },
@@ -289,9 +290,7 @@ export function normalizeSpecies(data) {
     genera.find((entry) => entry.language?.name === 'pt') ??
     genera.find((entry) => entry.language?.name === 'en')
 
-  const flavorEntries = Array.isArray(data?.flavor_text_entries)
-    ? data.flavor_text_entries
-    : []
+  const flavorEntries = Array.isArray(data?.flavor_text_entries) ? data.flavor_text_entries : []
   const flavor =
     flavorEntries.find((entry) => entry.language?.name === 'pt') ??
     flavorEntries.find((entry) => entry.language?.name === 'en')
@@ -299,6 +298,11 @@ export function normalizeSpecies(data) {
   const generationName = data?.generation?.name ?? ''
   const habitatName = data?.habitat?.name ?? ''
   const captureRate = Number(data?.capture_rate)
+  const generationLabel = generationName
+    ? generationName
+        .replace('generation-', 'Generation ')
+        .replace(/\b[ivx]+\b/i, (roman) => roman.toUpperCase())
+    : '—'
 
   return {
     genus: genus?.genus ?? '—',
@@ -306,7 +310,7 @@ export function normalizeSpecies(data) {
       ? flavor.flavor_text.replace(/[\n\f\r]/g, ' ')
       : 'Descrição não disponível.',
     generation: generationName.split('-')[1] ?? '',
-    generationLabel: generationName ? capitalize(generationName.replace('-', ' ')) : '—',
+    generationLabel,
     habitat: habitatName ? capitalize(habitatName.replace(/-/g, ' ')) : 'Desconhecido',
     captureRate: Number.isFinite(captureRate) ? `${captureRate} / 255` : '—',
   }
@@ -314,9 +318,7 @@ export function normalizeSpecies(data) {
 
 /** Habilidade com o efeito curto em inglês, como na referência. */
 export function normalizeAbilityDetail(ability, detail) {
-  const effectEntry = detail?.effect_entries?.find(
-    (entry) => entry.language?.name === 'en',
-  )
+  const effectEntry = detail?.effect_entries?.find((entry) => entry.language?.name === 'en')
 
   return {
     name: ability.name.replace(/-/g, ' '),

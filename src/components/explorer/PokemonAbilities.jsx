@@ -28,7 +28,10 @@ export function PokemonAbilities({ abilities = [] }) {
               key={ability.name}
               className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line/60 bg-ink-900/60 px-3.5 py-2.5"
             >
-              <span className="text-sm font-semibold tracking-tight text-cream" title={ability.name}>
+              <span
+                className="text-sm font-semibold tracking-tight text-cream"
+                title={ability.name}
+              >
                 {ability.displayName}
               </span>
 

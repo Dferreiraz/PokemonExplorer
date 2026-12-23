@@ -2,7 +2,7 @@
  * Configuração central da camada de dados.
  * Nenhum componente visual deve conhecer URLs da PokéAPI.
  */
-export const API_BASE_URL = 'https://pokeapi.co/api/v2'
+export const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || 'https://pokeapi.co/api/v2'
 
 /** Tempo máximo de uma requisição individual antes de abortar. */
 export const REQUEST_TIMEOUT_MS = 12000

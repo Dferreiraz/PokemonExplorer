@@ -13,7 +13,10 @@ export function RouteErrorBoundary({ children, scope = 'esta página' }) {
   const location = useLocation()
 
   return (
-    <ErrorBoundary resetKey={`${location.key}:${location.pathname}${location.search}`} scope={scope}>
+    <ErrorBoundary
+      resetKey={`${location.key}:${location.pathname}${location.search}`}
+      scope={scope}
+    >
       {children}
     </ErrorBoundary>
   )

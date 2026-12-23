@@ -22,7 +22,8 @@ export function LoadMoreButton({ remaining, onClick, isLoading }) {
       {/* O status de resultados (ExplorerPage) é a única região viva da
           paginação; o contador abaixo não deve anunciar de novo. */}
       <p className="text-2xs text-muted">
-        {remaining.toLocaleString('pt-BR')} {remaining === 1 ? 'Pokémon restante' : 'Pokémon restantes'}
+        {remaining.toLocaleString('pt-BR')}{' '}
+        {remaining === 1 ? 'Pokémon restante' : 'Pokémon restantes'}
       </p>
     </div>
   )

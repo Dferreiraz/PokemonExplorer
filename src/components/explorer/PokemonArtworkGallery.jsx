@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Sparkles } from '../common/Icons'
 import { cn } from '../../lib/cn'
 import { getSpriteOptions } from '../../lib/pokemonDetailView'
 import { getTypeStyle } from '../../lib/typeStyles'
@@ -23,6 +24,8 @@ export function PokemonArtworkGallery({ pokemonId, name, sprites, primaryType = 
   const available = options.filter((option) => !failedKeys.includes(option.key))
   const requestedKey = selection.id === pokemonId ? selection.key : DEFAULT_VIEW
   const active = available.find((option) => option.key === requestedKey) ?? available[0] ?? null
+  const shinyOption = available.find((option) => option.key === 'shiny') ?? null
+  const isShinyActive = active?.key === 'shiny'
   // A mensagem pertence ao Pokémon atual; ao navegar, a região volta a ficar
   // vazia em vez de manter um anúncio antigo no DOM.
   const announcementText = announcement.id === pokemonId ? announcement.message : ''
@@ -101,6 +104,28 @@ export function PokemonArtworkGallery({ pokemonId, name, sprites, primaryType = 
           })}
         </div>
       ) : null}
+
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={() => {
+            setSelection({ id: pokemonId, key: isShinyActive ? DEFAULT_VIEW : 'shiny' })
+            setAnnouncement({ id: pokemonId, message: '' })
+          }}
+          aria-pressed={isShinyActive}
+          disabled={!shinyOption}
+          title={shinyOption ? undefined : 'Este Pokémon não possui sprite shiny'}
+          className={cn(
+            'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900 disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
+            isShinyActive
+              ? 'border-brand-yellow bg-brand-yellow/15 text-brand-yellow'
+              : 'border-line bg-ink-900/70 text-muted hover:border-cream/25 hover:text-cream',
+          )}
+        >
+          <Sparkles aria-hidden="true" className="h-4 w-4" />
+          {isShinyActive ? 'Ver versão padrão' : 'Ver versão shiny'}
+        </button>
+      </div>
 
       <p role="status" className="sr-only">
         {announcementText}

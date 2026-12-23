@@ -9,8 +9,7 @@ const variants = {
     'bg-brand-yellow text-ink-950 shadow-button-yellow hover:bg-brand-yellow/90 active:translate-y-1 active:shadow-none',
   retro:
     'border-2 border-black bg-cream text-brand-red-deep shadow-pokedex-button hover:bg-white active:translate-y-1 active:shadow-none',
-  outline:
-    'border border-line bg-white/5 text-cream hover:border-cream/40 hover:bg-white/10',
+  outline: 'border border-line bg-white/5 text-cream hover:border-cream/40 hover:bg-white/10',
   ghost: 'text-muted hover:bg-white/5 hover:text-cream',
 }
 

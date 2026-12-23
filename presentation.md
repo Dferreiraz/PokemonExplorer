@@ -39,7 +39,7 @@
 | Fontes | Press Start 2P, VT323, Rubik | Google Fonts | Display retrô, visor de terminal, corpo |
 
 **Scripts:** `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`.
-**Deploy:** não há configuração versionada (sem CI, Docker, Netlify/Vercel). O build é estático (`dist/`) e pode ser publicado em qualquer host de SPA com fallback para `index.html`.
+**Deploy:** build estático (`dist/`) com rewrite de SPA para Vercel (`vercel.json`) e CI no GitHub Actions (`.github/workflows/ci.yml`). Pode ser publicado em qualquer host com fallback para `index.html`.
 
 ### 2.2 Estrutura de diretórios
 
@@ -73,7 +73,7 @@ PokemonExplorer/
     │                          # usePokemonDetail, usePokemonModal, useDebouncedValue, useDocumentTitle
     ├── api/                   # Camada de dados isolada (ver 2.3)
     ├── lib/                   # cn, estilos de tipo, larguras de stats, pokemonId...
-    ├── assets/explorer-art.svg
+    ├── assets/explorer-art.webp
     └── styles/index.css       # @tailwind base/components/utilities
 ```
 
@@ -315,15 +315,15 @@ const isTransitioning = Boolean(key) && !cached && !isCurrent && Boolean(data)
 
 | Área | Dívida | Evidência |
 | --- | --- | --- |
-| Testes | **Nenhum teste automatizado** (sem Vitest/RTL/Playwright) | `package.json` |
-| CI/CD | Sem pipeline, deploy ou preview | repositório |
-| Docs | `README` cita `src/utils/`, que não existe; sem screenshots | `README.md:86` |
+| Testes | 19 testes unitários (normalização e cache); faltam integração e E2E | `src/api/*.test.js` |
+| CI/CD | CI de lint/test/build no GitHub Actions; falta deploy/preview automático | `.github/workflows/ci.yml`, `vercel.json` |
+| Docs | Falta `CHANGELOG`/`CONTRIBUTING`; README e screenshots já atualizados | `README.md` |
 | Observabilidade | Sem logging, métricas ou error reporting | — |
 | Cache | Apenas memória; some ao recarregar a página; TTL fixo | `api/cache.js` |
-| Cancelamento | Explorer ainda usa flags `cancelled` em vez de `AbortController`; a Pokédex já cancela de verdade | `usePokemonExplorer` |
+| Cancelamento | Explorer usa `AbortController` nos carregamentos de índice/tipos; detalhes compartilham o cache de propósito | `usePokemonExplorer` |
 | Constantes | `MAX_POKEDEX_ID = 1025` hard-coded (cresce a cada geração) | `api/config.js:17` |
 | Idioma | Efeitos de habilidade e condições de evolução em inglês | `normalize.js` |
-| Bundle | Rotas sem code splitting; SVG de 333 KB; 3 famílias de fontes | `Explorer.jsx`, `index.html` |
+| Bundle | Code splitting por rota implementado; arte otimizada para WebP (210 KB); 3 famílias de fontes externas | `AppRoutes.jsx`, `Explorer.jsx`, `index.html` |
 | Consistência | Busca da Pokédex é não controlada (`inputRef.value`), a do Explorer é controlada | `PokedexSearchHeader` vs `SearchBar` |
 
 ### 6.3 Gargalos de performance
@@ -331,9 +331,9 @@ const isTransitioning = Boolean(key) && !cached && !isCurrent && Boolean(data)
 1. **Loading da Pokédex em cascata** (maior gargalo percebido) — seção 4.
 2. **Índice completo do Explorer** (~1.300 entradas com `limit=100000`): payload grande no primeiro load, mas paga-se uma vez e habilita busca local.
 3. **Detalhes de todos os cards visíveis**: 24–48 requisições por página, limitadas a 6 simultâneas; cache mitiga revisitas.
-4. **Sem prefetch de rotas/arte**: cada navegação espera rede.
+4. **Prefetch parcial**: vizinhos da Pokédex são prefetchados; Explorer ainda não prefetcha rotas/arte.
 5. **Fontes externas render-blocking** no `<head>`.
-6. **Sem lazy loading de rotas**: todo o app entra no bundle inicial.
+6. **Chunk de entrada ainda grande** (~277 kB): React + componentes compartilhados, apesar do code splitting por rota.
 
 ### 6.4 Oportunidades de melhoria (UX, a11y, responsividade, código)
 
@@ -393,7 +393,7 @@ const isTransitioning = Boolean(key) && !cached && !isCurrent && Boolean(data)
 | Último ID navegável da Pokédex | 1025 |
 | Abas da Pokédex | Informações, Estatísticas, Evoluções, Variações, Habilidades, Habitat |
 | Breakpoint do chassi lado a lado | `lg` (Tailwind) |
-| Testes | 0 (oportunidade prioritária) |
+| Testes | 19 unitários (integração/E2E no roadmap) |
 
 ---
 
